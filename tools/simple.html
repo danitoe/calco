@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Calculate interest without compounding — Free online simple interest calculator on kalcos.">
+  <title>Simple interest calculator — kalcos</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone@7/babel.min.js"></script>
+  <style>body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}.dark body{background:#101827;color:#e5eaf4}.dark .surface{background:#172338!important;border-color:#26364e!important}.dark input,.dark textarea,.dark select{background:#111c2c;color:#e5eaf4;border-color:#34445c}.dark .muted{color:#a7b3c8!important}</style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+<div id="root"></div>
+<script type="text/babel" data-presets="react">
+const TOOL_ID = "simple";
+const TOOL_TITLE = "Simple interest calculator";
+const TOOL_CATEGORY = "Money & finance";
+const TOOL_DESC = "Calculate interest without compounding";
+const TOOL_FIELDS = ['amount', 'rate', 'years'];
+</script>
+<script type="text/babel" data-presets="react">
+const {useState,useEffect}=React;
+const labels={a:'First number',b:'Second number',percent:'Percentage',of:'Number',price:'Original price',amount:'Amount',rate:'Rate (%)',people:'Number of people',years:'Years',goal:'Savings goal',current:'Current savings',months:'Months',hours:'Hours per week',weeks:'Paid weeks per year',cashflow:'Cash flow per year',weight:'Weight (kg)',height:'Height (cm)',age:'Age',sex:'Sex for formula',activity:'Activity multiplier',waist:'Waist (cm)',neck:'Neck (cm)',hip:'Hip (cm)',distance:'Distance',minutes:'Time (minutes)',start:'Start date',end:'End date',birth:'Date of birth',starttime:'Start time',endtime:'End time',value:'Value',from:'From unit',to:'To unit',source:'Source currency',target:'Target currency',min:'Minimum integer',max:'Maximum integer',length:'Password length',text:'Text',style:'Style (upper/lower/title)',mode:'Mode (encode/decode)',pattern:'Regular expression',flags:'Flags',efficiency:'Fuel use (L/100 km)',price1:'Product 1 price',qty1:'Product 1 quantity',price2:'Product 2 price',qty2:'Product 2 quantity',payment:'Monthly payment'};
+const defaults={a:'12',b:'4',percent:'15',of:'240',price:'100',amount:'1000',rate:'5',people:'4',years:'5',goal:'10000',current:'1000',months:'12',hours:'40',weeks:'52',cashflow:'1200',weight:'70',height:'175',age:'30',sex:'male',activity:'1.55',waist:'85',neck:'38',hip:'100',distance:'5',minutes:'30',start:new Date().toISOString().slice(0,10),end:new Date(Date.now()+86400000*30).toISOString().slice(0,10),birth:'1995-06-15',starttime:'09:00',endtime:'17:30',value:'1',from:'km',to:'mi',source:'USD',target:'EUR',min:'1',max:'100',length:'16',text:'',style:'title',mode:'encode',pattern:'tool',flags:'gi',efficiency:'7.5',price1:'4.5',qty1:'750',price2:'5.2',qty2:'1000',payment:'250'};
+const num=(v,k)=>{if(v[k]===undefined||String(v[k]).trim()==='')throw Error('Fill in every required field.');let n=Number(v[k]);if(!Number.isFinite(n))throw Error('Enter valid numbers in every numeric field.');return n},fmt=n=>Number.isFinite(n)?new Intl.NumberFormat(undefined,{maximumFractionDigits:3}).format(n):'—',money=n=>new Intl.NumberFormat(undefined,{style:'currency',currency:'USD'}).format(n),gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+function saleCost(s,c){return s-c}
+function compute(id,v){switch(id){
+case'basic':{let a=num(v,'a'),b=num(v,'b'),op=v.op||'+';let z=op==='+'?a+b:op==='-'?a-b:op==='*'?a*b:op==='/'?(b?a/b:NaN):op==='^'?a**b:NaN;if(!Number.isFinite(z))throw Error('Operation is undefined; check division by zero or the exponent.');return `Result: ${fmt(z)}`}
+case'percent':return `${fmt(num(v,'percent'))}% of ${fmt(num(v,'of'))} = ${fmt(num(v,'percent')*num(v,'of')/100)}`;
+case'discount':case'tax':case'tip':{let val=id==='discount'?num(v,'price'):num(v,'amount'),r=num(v,'rate');if(val<0||r<0||(id==='discount'&&r>100))throw Error('Values must be non-negative; discount cannot exceed 100%.');let cost=val*r/100;return id==='discount'?`Sale price: ${money(val-cost)}\nYou save: ${money(cost)}`:`${id==='tax'?'Tax':'Tip'}: ${money(cost)}\nTotal: ${money(val+cost)}`}
+case'split':{let x=num(v,'amount'),r=num(v,'rate'),people=num(v,'people');if(people<=0||!Number.isInteger(people)||x<0||r<0)throw Error('Enter a non-negative bill and tip, and a whole number of people above zero.');return `Total with tip: ${money(x*(1+r/100))}\nEach person: ${money(x*(1+r/100)/people)}`}
+case'loan':case'mortgage':{let x=num(v,'amount'),r=num(v,'rate'),y=num(v,'years');if(x<=0||y<=0||r<0)throw Error('Loan, term, and interest inputs must be valid and non-negative.');let m=y*12,rm=r/1200,pay=rm?x*rm/(1-(1+rm)**-m):x/m;return `Estimated monthly payment: ${money(pay)}\nTotal interest: ${money(pay*m-x)}`}
+case'compound':{let x=num(v,'amount'),r=num(v,'rate'),y=num(v,'years');if(x<0||r<0||y<0)throw Error('Values cannot be negative.');let total=x*(1+r/1200)**(12*y);return `Estimated future value (monthly compounding): ${money(total)}\nInterest earned: ${money(total-x)}`}
+case'simple':{let x=num(v,'amount'),r=num(v,'rate'),y=num(v,'years');if(x<0||r<0||y<0)throw Error('Values cannot be negative.');return `Interest: ${money(x*r*y/100)}\nTotal: ${money(x*(1+r*y/100))}`}
+case'savings':{let goal=num(v,'goal'),cur=num(v,'current'),m=num(v,'months');if(goal<0||cur<0||m<=0)throw Error('Use non-negative savings and a positive number of months.');return `Needed per month: ${money(Math.max(0,goal-cur)/m)}`}
+case'hourly':case'salary':{let x=num(v,'amount'),h=num(v,'hours'),w=num(v,'weeks');if(h<=0||w<=0)throw Error('Hours and weeks must be greater than zero.');return id==='hourly'?`Estimated annual pay: ${money(x*h*w)}`:`Estimated hourly pay: ${money(x/(h*w))}`}
+case'payback':{let x=num(v,'amount'),c=num(v,'cashflow');if(x<=0||c<=0)throw Error('Cost and cash flow must be greater than zero.');return `Estimated payback: ${fmt(x/c)} years`}
+case'bmi':{let h=num(v,'height')/100,w=num(v,'weight');if(h<=0||w<=0)throw Error('Height and weight must be greater than zero.');return `BMI estimate: ${fmt(w/h**2)}\nNot a medical diagnosis.`}
+case'bmr':case'calories':{let w=num(v,'weight'),h=num(v,'height'),age=num(v,'age');if(w<=0||h<=0||age<=0)throw Error('Enter positive weight, height, and age.');let z=10*w+6.25*h-5*age+(v.sex==='male'?5:-161);return id==='bmr'?`Estimated BMR: ${fmt(z)} kcal/day`:`Estimated maintenance: ${fmt(z*num(v,'activity'))} kcal/day`}
+case'bodyfat':{let h=num(v,'height'),wa=num(v,'waist'),ne=num(v,'neck'),inch=z=>z/2.54,p;if(v.sex==='female'){let hip=num(v,'hip');if(wa+hip<=ne)throw Error('Measurements are invalid for this estimate.');p=495/(1.29579-.35004*Math.log10(inch(wa+hip-ne))+.221*Math.log10(inch(h)))-450}else{if(wa<=ne)throw Error('Waist must exceed neck measurement.');p=495/(1.0324-.19077*Math.log10(inch(wa-ne))+.15456*Math.log10(inch(h)))-450}return `Estimated body fat: ${fmt(p)}% (rough estimate)`}
+case'pace':{let d=num(v,'distance'),m=num(v,'minutes');if(d<=0||m<=0)throw Error('Distance and time must be greater than zero.');return `${fmt(m/d)} minutes/km\n${fmt(m/(d*.621371))} minutes/mile`}
+case'speed':{let d=num(v,'distance'),h=num(v,'hours');if(d<0||h<=0)throw Error('Use non-negative distance and positive time.');return `Average speed: ${fmt(d/h)} km/h`}
+case'datediff':case'countdown':{let d=Math.round((Date.parse(v.end)-Date.parse(v.start||new Date().toISOString().slice(0,10)))/86400000);if(!Number.isFinite(d))throw Error('Enter valid dates.');return `${Math.abs(d)} days ${d<0?'(target is in the past)':'until target'}`}
+case'age':{let d=new Date(v.birth+'T00:00:00'),now=new Date();if(isNaN(+d)||d>now)throw Error('Enter a valid birth date in the past.');let n=now.getFullYear()-d.getFullYear();if(new Date(now.getFullYear(),d.getMonth(),d.getDate())>now)n--;return `Age: ${n} years`}
+case'time':{let parse=s=>{let [h,m]=s.split(':').map(Number);if(h>23||m>59||!Number.isFinite(h+m))throw Error('Enter valid times.');return h*60+m};let d=(parse(v.endtime)-parse(v.starttime)+1440)%1440;return `Duration: ${Math.floor(d/60)} hours ${d%60} minutes`}
+case'length':case'weightconv':case'volume':case'area':case'storage':{let maps={length:{m:1,km:1000,cm:.01,ft:.3048,in:.0254,mi:1609.344},weightconv:{kg:1,g:.001,lb:.45359237,oz:.0283495},volume:{l:1,ml:.001,gal:3.78541,cup:.236588},area:{'m2':1,'ft2':.092903,acre:4046.856,ha:10000},storage:{B:1,KB:1e3,MB:1e6,GB:1e9,TB:1e12}}[id],f=v.from,t=v.to,z=num(v,'value');if(!(f in maps)||!(t in maps))throw Error('Unit not recognized. Check the abbreviated units.');return `${fmt(z*maps[f]/maps[t])} ${t}`}
+case'temperature':{let z=num(v,'value'),f=v.from.toUpperCase(),t=v.to.toUpperCase(),c=f==='C'?z:f==='F'?(z-32)*5/9:f==='K'?z-273.15:NaN;if(!Number.isFinite(c)||!['C','F','K'].includes(t))throw Error('Use C, F, or K as the unit.');let out=t==='C'?c:t==='F'?c*9/5+32:c+273.15;if(out<0&&t==='K')throw Error('Temperature cannot be below absolute zero.');return `${fmt(out)} °${t}`}
+case'currency':{let x=num(v,'amount'),r=num(v,'rate');return `${fmt(x*r)} ${v.target.toUpperCase()}\nRate supplied by you; no live currency API is used.`}
+case'base':{let z=num(v,'value');if(!Number.isInteger(z))throw Error('Enter a whole number.');return `Binary: ${z.toString(2)}\nHex: ${z.toString(16).toUpperCase()}`}
+case'roman':{let z=num(v,'value');if(!Number.isInteger(z)||z<1||z>3999)throw Error('Enter a whole number from 1 to 3999.');let out='';for(let [n,s] of [[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']])while(z>=n){out+=s;z-=n}return out}
+case'fraction':case'ratio':{let a=num(v,'a'),b=num(v,'b');if(!Number.isInteger(a)||!Number.isInteger(b)||b===0)throw Error('Enter whole numbers and a non-zero second value.');let g=gcd(a,b);return id==='fraction'?`${a/g}/${b/g}`:`${a/g}:${b/g}`}
+case'random':{let lo=num(v,'min'),hi=num(v,'max');if(!Number.isInteger(lo)||!Number.isInteger(hi)||lo>hi)throw Error('Enter whole numbers; minimum must not exceed maximum.');return `Random integer: ${Math.floor(Math.random()*(hi-lo+1))+lo}`}
+case'password':{let l=num(v,'length');if(l<4||l>128||!Number.isInteger(l))throw Error('Length must be a whole number from 4 to 128.');let arr=new Uint8Array(l);crypto.getRandomValues(arr);let chars='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%&*+-_';return [...arr].map(n=>chars[n%chars.length]).join('')}
+case'words':{let s=v.text||'';return `Words: ${s.trim()?s.trim().split(/\s+/).length:0}\nCharacters: ${s.length}\nWithout spaces: ${s.replace(/\s/g,'').length}\nSentences: ${(s.match(/[.!?]+(?=\s|$)/g)||[]).length}`}
+case'case':return v.style==='upper'?v.text.toUpperCase():v.style==='lower'?v.text.toLowerCase():v.style==='title'?v.text.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()):(()=>{throw Error('Style must be upper, lower, or title.')})();
+case'reverse':return [...v.text].reverse().join('');
+case'url':try{return v.mode==='decode'?decodeURIComponent(v.text):encodeURIComponent(v.text)}catch{throw Error('Invalid encoded URL text.')}
+case'json':try{return JSON.stringify(JSON.parse(v.text),null,2)}catch(e){throw Error('Invalid JSON: '+e.message)}
+case'timestamp':{let d=new Date(num(v,'value')*1000);if(isNaN(+d))throw Error('Timestamp is outside supported range.');return `${d.toLocaleString()}\nUTC: ${d.toUTCString()}`}
+case'color':{let s=v.text.replace(/^#/,'');if(!/^[a-f\d]{3}([a-f\d]{3})?$/i.test(s))throw Error('Enter a 3- or 6-digit hex color.');if(s.length===3)s=[...s].map(x=>x+x).join('');let c=parseInt(s,16);return `#${s.toUpperCase()} → RGB ${c>>16}, ${(c>>8)&255}, ${c&255}`}
+case'csv':{let rows=v.text.trim().split(/\r?\n/);if(rows.length<2)throw Error('Provide headers and at least one data row.');let parse=s=>s.split(',').map(x=>x.trim().replace(/^"|"$/g,'')),head=parse(rows[0]);return JSON.stringify(rows.slice(1).map(row=>Object.fromEntries(head.map((k,i)=>[k,parse(row)[i]||'']))),null,2)}
+case'hash':throw Error('Press Generate hash to run this async tool.');
+case'regex':{let re;try{re=new RegExp(v.pattern,v.flags)}catch(e){throw Error('Invalid expression: '+e.message)}let matches=v.text.match(new RegExp(re.source,re.flags.includes('g')?re.flags:re.flags+'g'))||[];return `Matches: ${matches.join(', ')||'None'}\nCount: ${matches.length}`}
+case'markup':{let cost=num(v,'amount'),markup=num(v,'rate');if(cost<0||markup<0)throw Error('Inputs cannot be negative.');let sale=cost*(1+markup/100);return `Selling price: ${money(sale)}\nProfit: ${money(sale-cost)}\nGross margin: ${fmt(sale?saleCost(sale,cost)/sale*100:0)}%`}
+case'fuel':{let d=num(v,'distance'),e=num(v,'efficiency'),p=num(v,'price');if(d<0||e<0||p<0)throw Error('Inputs cannot be negative.');return `Fuel needed: ${fmt(d*e/100)} L\nEstimated cost: ${money(d*e/100*p)}`}
+case'unitprice':{let p1=num(v,'price1')/num(v,'qty1'),p2=num(v,'price2')/num(v,'qty2');if(num(v,'qty1')<=0||num(v,'qty2')<=0)throw Error('Quantities must exceed zero.');return `Product 1 unit price: ${fmt(p1)}\nProduct 2 unit price: ${fmt(p2)}\nBest value: ${p1===p2?'Equal':p1<p2?'Product 1':'Product 2'}`}
+case'payoff':{let bal=num(v,'amount'),pay=num(v,'payment'),r=num(v,'rate'),monthly=r/1200;if(bal<=0||pay<=0||r<0)throw Error('Enter a positive balance and payment, and non-negative rate.');if(monthly&&pay<=bal*monthly)throw Error('Payment must exceed monthly interest.');let m=monthly?Math.ceil(-Math.log(1-monthly*bal/pay)/Math.log(1+monthly)):Math.ceil(bal/pay);return `Estimated payoff: ${Math.floor(m/12)} years, ${m%12} months (${m} payments)`}
+default:throw Error('Tool not found.')}}
+
+function ToolPage(){
+  const [dark,D]=useState(localStorage.getItem('et-theme')==='dark');
+  const [values,V]=useState(()=>Object.fromEntries(TOOL_FIELDS.map(k=>[k,defaults[k]??''])));
+  const [result,R]=useState('');
+  const [error,E]=useState('');
+  const [copied,C]=useState(false);
+
+  useEffect(()=>{document.documentElement.classList.toggle('dark',dark);localStorage.setItem('et-theme',dark?'dark':'light')},[dark]);
+
+  function run(){try{E('');R(compute(TOOL_ID,values))}catch(e){R('');E(e.message)}}
+  async function hash(){try{let bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(values.text||''));R([...new Uint8Array(bytes)].map(x=>x.toString(16).padStart(2,'0')).join(''));E('')}catch{E('SHA-256 requires HTTPS or localhost.')}}
+  async function copy(){try{await navigator.clipboard.writeText(result);C(true);setTimeout(()=>C(false),1200)}catch{E('Clipboard unavailable; select and copy the result manually.')}}
+
+  function field(k){
+    let type=['text','style','mode','source','target','from','to','pattern','flags'].includes(k)?'text':'number';
+    if(k==='text'&&['words','case','reverse','url','json','csv','hash','regex'].includes(TOOL_ID))
+      return <textarea rows="5" placeholder="Enter text…" value={values[k]??''} onChange={e=>V({...values,[k]:e.target.value})} className="mt-2 w-full rounded-xl border border-slate-300 bg-white p-3"/>;
+    if(k==='sex')
+      return <select value={values[k]||'male'} onChange={e=>V({...values,[k]:e.target.value})} className="mt-2 w-full rounded-xl border border-slate-300 bg-white p-3"><option value="male">Male</option><option value="female">Female</option></select>;
+    if(k==='start'||k==='end'||k==='birth')type='date';
+    if(k==='starttime'||k==='endtime')type='time';
+    return <input type={type} step="any" value={values[k]??''} onChange={e=>V({...values,[k]:e.target.value})} className="mt-2 w-full rounded-xl border border-slate-300 bg-white p-3"/>;
+  }
+
+  return <div className="min-h-screen">
+    <header className="surface sticky top-0 z-10 border-b border-slate-200 bg-white/90 backdrop-blur">
+      <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-4">
+        <a href="../index.html" className="text-lg font-extrabold">🔹 Everyday <span className="text-indigo-600">Tools</span></a>
+        <div className="flex items-center gap-4">
+          <a href="../index.html" className="text-sm font-medium hover:text-indigo-600">All tools</a>
+          <button onClick={()=>D(!dark)} className="rounded-xl border px-3 py-2 text-sm">{dark?'☀ Light':'☾ Dark'}</button>
+        </div>
+      </div>
+    </header>
+    <main className="mx-auto max-w-4xl px-5 py-10">
+      <a href="../index.html" className="muted mb-5 inline-block text-sm text-slate-500">← Back to all tools</a>
+      <section className="surface rounded-3xl border border-slate-200 bg-white p-6 shadow-lg md:p-9">
+        <p className="font-semibold text-indigo-600">{TOOL_CATEGORY}</p>
+        <h1 className="mt-2 text-3xl font-bold">{TOOL_TITLE}</h1>
+        <p className="muted mt-2 text-slate-500">{TOOL_DESC}</p>
+        <div className="mt-7 grid gap-5 sm:grid-cols-2">
+          {(TOOL_ID==='basic'?['a','op','b']:TOOL_FIELDS).map(k=>
+            <label key={k} className={`${k==='text'?'sm:col-span-2':''} block text-sm font-medium`}>
+              {k==='op'?'Operation':labels[k]||k}
+              {k==='op'?
+                <select value={values.op||'+'} onChange={e=>V({...values,op:e.target.value})} className="mt-2 w-full rounded-xl border border-slate-300 bg-white p-3">
+                  <option value="+">Add</option><option value="-">Subtract</option><option value="*">Multiply</option><option value="/">Divide</option><option value="^">Power</option>
+                </select>
+                :field(k)}
+            </label>
+          )}
+        </div>
+        <div className="mt-6 flex gap-3">
+          <button onClick={TOOL_ID==='hash'?hash:run} className="rounded-xl bg-indigo-600 px-6 py-3 font-semibold text-white">{TOOL_ID==='hash'?'Generate hash':'Calculate'}</button>
+          <button onClick={()=>{V(Object.fromEntries(TOOL_FIELDS.map(k=>[k,defaults[k]??''])));R('');E('')}} className="rounded-xl border px-5 py-3">Reset</button>
+        </div>
+        {error&&<p role="alert" className="mt-5 rounded-xl bg-rose-50 p-4 text-sm text-rose-800">{error}</p>}
+        {result&&<div className="mt-6 rounded-2xl bg-indigo-50 p-5">
+          <div className="flex justify-between font-semibold">Result <button onClick={copy} className="rounded-lg border bg-white px-3 py-1 text-sm text-indigo-700">{copied?'Copied!':'Copy'}</button></div>
+          <pre className="mt-3 whitespace-pre-wrap break-words font-sans text-lg">{result}</pre>
+        </div>}
+      </section>
+    </main>
+  </div>;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<ToolPage/>);
+</script>
+</body></html>
