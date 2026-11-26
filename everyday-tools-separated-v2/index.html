@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Free, practical calculators and utilities for everyday life. Fast, private, and easy to use.">
+  <title>kalcos — Free calculators for real life</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone@7/babel.min.js"></script>
+  <style>body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}.dark body{background:#101827;color:#e5eaf4}.dark .surface{background:#172338!important;border-color:#26364e!important}.dark input{background:#111c2c;color:#e5eaf4;border-color:#34445c}.dark .muted{color:#a7b3c8!important}</style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+<div id="root"></div>
+<script type="text/babel" data-presets="react">
+const {useState,useEffect}=React;
+const tools=[['basic','Basic calculator','Math & numbers','Arithmetic with two values'],['percent','Percentage calculator','Math & numbers','Find a percentage of any number'],['discount','Discount calculator','Money & finance','Sale price and savings'],['tax','Sales tax calculator','Money & finance','Add a tax rate to a purchase'],['tip','Tip calculator','Money & finance','Tip and total bill'],['split','Bill splitter','Money & finance','Split a bill evenly, including tip'],['loan','Loan payment calculator','Money & finance','Estimate fixed monthly payments'],['mortgage','Mortgage calculator','Money & finance','Estimate monthly principal and interest'],['compound','Compound interest calculator','Money & finance','Project savings with compounding'],['simple','Simple interest calculator','Money & finance','Calculate interest without compounding'],['savings','Savings goal planner','Money & finance','Monthly saving required to reach a goal'],['hourly','Hourly to salary','Money & finance','Estimate annual pay from hourly wage'],['salary','Salary to hourly','Money & finance','Estimate hourly pay from annual salary'],['payback','Payback period calculator','Money & finance','Estimate investment payback time'],['bmi','BMI calculator','Health & fitness','Estimate body mass index (metric)'],['bmr','BMR calculator','Health & fitness','Estimate basal metabolic rate'],['calories','Daily calorie estimate','Health & fitness','Estimate daily calorie needs'],['bodyfat','Body fat estimate','Health & fitness','Rough estimate from body measurements'],['pace','Running pace calculator','Health & fitness','Find your pace per kilometer and mile'],['speed','Speed calculator','Everyday','Average speed from distance and time'],['datediff','Date difference','Date & time','Count days between dates'],['age','Age calculator','Date & time','Calculate age from date of birth'],['countdown','Days until a date','Date & time','Count days until your target date'],['time','Time duration','Date & time','Elapsed time between clock times'],['length','Length converter','Conversions','Convert meters, feet, miles, and more'],['weightconv','Weight converter','Conversions','Convert kilograms, pounds, and ounces'],['temperature','Temperature converter','Conversions','Convert Celsius, Fahrenheit, and Kelvin'],['volume','Volume converter','Conversions','Convert liters, gallons, and cups'],['area','Area converter','Conversions','Convert square meters, feet, acres'],['storage','Data storage converter','Conversions','Convert decimal data storage units'],['currency','Currency converter','Money & finance','Convert with an exchange rate you provide'],['base','Number base converter','Math & numbers','Convert decimal integer to binary and hex'],['roman','Roman numeral converter','Math & numbers','Convert integers from 1 to 3999'],['fraction','Fraction simplifier','Math & numbers','Reduce a fraction to simplest form'],['ratio','Ratio simplifier','Math & numbers','Simplify a two-number ratio'],['random','Random number generator','Math & numbers','Generate a random integer in a range'],['password','Password generator','Text & developer','Generate a password locally in your browser'],['words','Word counter','Text & developer','Count words, characters, and sentences'],['case','Text case converter','Text & developer','Convert text to upper, lower, or title case'],['reverse','Text reverser','Text & developer','Reverse characters in text'],['url','URL encoder / decoder','Text & developer','Encode or decode URL text'],['json','JSON formatter','Text & developer','Validate and format JSON text'],['timestamp','Unix timestamp converter','Date & time','Convert Unix seconds into a readable date'],['color','Color converter','Text & developer','Convert hex color to RGB'],['csv','CSV to JSON converter','Text & developer','Convert a simple CSV table into JSON'],['hash','SHA-256 hash generator','Text & developer','Create a digest locally with Web Crypto'],['regex','Regular expression tester','Text & developer','Test a JavaScript regex against text'],['markup','Markup calculator','Money & finance','Find selling price, profit, and margin'],['fuel','Fuel cost calculator','Everyday','Estimate trip fuel use and cost'],['unitprice','Unit price comparison','Everyday','Compare price per unit for two products'],['payoff','Loan payoff planner','Money & finance','Estimate payoff time for a balance']].map(([id,title,category,description])=>({id,title,category,description,url:`tools/${id}.html`}));
+const categories=['Math & numbers','Money & finance','Health & fitness','Date & time','Conversions','Text & developer','Everyday'];
+const icons={'Math & numbers':'∑','Money & finance':'＄','Health & fitness':'＋','Date & time':'◷','Conversions':'↔','Text & developer':'⌘','Everyday':'✦'};
+
+function Home(){
+  const [dark,D]=useState(localStorage.getItem('et-theme')==='dark');
+  const [search,S]=useState('');
+  useEffect(()=>{document.documentElement.classList.toggle('dark',dark);localStorage.setItem('et-theme',dark?'dark':'light')},[dark]);
+  const filtered=tools.filter(t=>(t.title+' '+t.description+' '+t.category).toLowerCase().includes(search.toLowerCase()));
+  const Card=({t})=><a href={t.url} className="surface group block rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:-translate-y-1 hover:shadow-lg"><span className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-xl text-indigo-600">{icons[t.category]}</span><b>{t.title}</b><span className="muted mt-1 block text-sm leading-5 text-slate-500">{t.description}</span></a>;
+
+  return <div className="min-h-screen">
+    <header className="surface sticky top-0 z-10 border-b border-slate-200 bg-white/90 backdrop-blur">
+      <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4">
+        <a href="index.html" className="text-lg font-extrabold">🔹 kalco by <span className="text-indigo-600">JOY DIGITAL WORK</span></a>
+        <button onClick={()=>D(!dark)} className="rounded-xl border px-3 py-2 text-sm">{dark?'☀ Light':'☾ Dark'}</button>
+      </div>
+    </header>
+    <section className="bg-gradient-to-br from-indigo-50 via-white to-emerald-50">
+      <div className="mx-auto max-w-7xl px-5 py-16 md:py-24">
+        <span className="rounded-full border bg-white px-3 py-2 text-xs font-bold uppercase tracking-wider text-indigo-600">51 separate tool pages</span>
+        <h1 className="mt-7 text-4xl font-extrabold leading-tight md:text-6xl">Small calculations.<br/><span className="text-indigo-600">Big peace of mind.</span></h1>
+        <p className="muted mt-5 max-w-2xl text-lg leading-8 text-slate-600">Each calculator has its own dedicated page and link so you can open, bookmark, or share any tool directly.</p>
+        <a href="#tools" className="mt-7 inline-block rounded-xl bg-indigo-600 px-6 py-3 font-semibold text-white">Explore all tools ↓</a>
+      </div>
+    </section>
+    <main id="tools" className="mx-auto max-w-7xl px-5 py-14">
+      <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
+        <div>
+          <h2 className="text-3xl font-bold">All Calculators & Utilities</h2>
+          <p className="muted mt-2 text-slate-500">Click any tool to open its standalone page.</p>
+        </div>
+        <input value={search} onChange={e=>S(e.target.value)} placeholder="Search tools…" className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 md:max-w-sm"/>
+      </div>
+      {search ?
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{filtered.map(t=><Card key={t.id} t={t}/>)}</div> :
+        categories.map(cat=>
+          <section key={cat} className="mt-10">
+            <h3 className="mb-4 text-xl font-bold">{cat}</h3>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{tools.filter(t=>t.category===cat).map(t=><Card key={t.id} t={t}/>)}</div>
+          </section>
+        )
+      }
+    </main>
+  </div>;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<Home/>);
+</script>
+</body></html>
